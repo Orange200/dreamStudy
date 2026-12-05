@@ -14,6 +14,7 @@ const attempts=new Map();
 let dbReady=false;
 app.addHook('onRequest', async (req, reply) => {
  if (!req.url.startsWith('/api/')) return;
+ if (process.env.DB_READ_ONLY==='true' && !['GET','HEAD','OPTIONS'].includes(req.method) && !['/api/login','/api/logout'].includes(req.url)) return reply.code(503).header('Retry-After','60').send({message:'数据库迁移中，请稍后重试保存。'});
  if (!['GET','HEAD'].includes(req.method) && req.headers['sec-fetch-site']==='cross-site') return reply.code(403).send({message:'请求来源不允许'});
  if (req.url === '/api/login' && req.method==='POST') return;
  const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('study_session='))?.slice(14);
